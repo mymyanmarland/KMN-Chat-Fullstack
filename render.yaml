@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: kmn-chat-fullstack
+    env: node
+    plan: free
+    rootDir: .
+    buildCommand: |
+      cd backend && npm install && npx prisma generate && npm run build
+      cd ../frontend && npm install && npm run build
+      rm -rf ../backend/public && mkdir -p ../backend/public
+      cp -r dist/* ../backend/public/
+    startCommand: cd backend && npx prisma migrate deploy && npm run start
+    autoDeploy: true
+    envVars:
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: SESSION_SECRET
+        sync: false
+      - key: PORT
+        value: "10000"
